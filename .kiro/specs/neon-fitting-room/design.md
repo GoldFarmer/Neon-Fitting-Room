@@ -7,10 +7,9 @@ It owns a transient session model and never writes preview changes to the player
 
 ### Current implementation status
 
-The repository contains working in-place card browsers for Outfit, Category, Pose, and Facial
-Expression on V's Character page. Category changes rebuild the dependent Pose cards, native arrows
-and card choices remain synchronized, and expanded content contributes its measured height to Photo
-Mode's outer list. The implemented CLOTHING browser adds lazy, alphabetized, icon-bearing slot
+The prototype discovers discrete native selectors on the active Photo Mode tab. Expanded content
+contributes its measured height to Photo Mode's outer list. The implemented CLOTHING browser adds
+lazy, alphabetized, icon-bearing slot
 cards and applies temporary Equipment-EX item previews. The NPC page has the same native-option
 browsers plus an experimental, slot-filtered Clothing browser and a component-visibility browser.
 NPC Clothing is now an explicit, disabled-by-default Mod Settings opt-in. Player-visible NFR text
@@ -244,19 +243,20 @@ card renderer, activate the returned item identity through their own typed domai
 update the model's active identity before refreshing card visuals. Neither type owns domain-specific
 selection behavior.
 
-Each consuming control supplies a thin adapter under `ui/photo-mode/`. It selects the owned or native
-mounting type, supplies the model, invokes the domain activation route, and synchronizes selection
-when arrows or another control changes the value. Outfit is the verified first adapter. Category,
-Pose, and Facial Expression use the native variant. Category selection is treated as a dependency
-boundary: after the host
-refreshes its Pose options, a deferred indexed reread replaces the Pose model and card widgets from
-attribute 6 instead of retaining stale identities from the prior Category.
-Category presentation sorts cards by case-insensitive visible label while retaining each native
-`optionData` as its activation identity. It does not reorder `m_OptionSelectorValues`: runtime
-validation showed that changing the retained array order can make the displayed label follow the
-new entry while the applied category still follows native index state. Alphabetical arrow traversal
-must therefore be layered over the untouched native authority. Pose and Facial Expression retain
-native option order.
+The native adapter enumerates mounted list rows on the current tab after page, option setup, and
+visibility events settle. A row qualifies when it exposes a visible native selector with three or
+more options and resolves back to the same mounted controller. This covers compatible mod-added
+rows through the same contract. The adapter rereads live options, including dependent Pose lists,
+and removes bindings when rows disappear or the active page changes. Text cards and search follow
+native option order. Card activation passes through the native arrow callback path so mods that
+wrap it can observe the selected option. Outfit and Clothing retain their specialized rendering and
+preview paths. NPC Clothing uses the discovered Appearance adapter as its insertion anchor.
+
+The 2.51 runtime inventory verified option lists on stock and mod-added rows and zero options on
+sampled sliders. Runtime acceptance for the prototype requires cross-tab selection and filtering,
+correct refresh after NPC and Category changes, and agreement between cards and native arrows.
+Host lifecycle and selector evidence is described in the shared
+[vanilla UI reference](../../../../Knowledge/.kiro/steering/vanilla/game-ui.md).
 Each adapter owns its expanded state and disclosure target; empty header space and native left/right
 arrows are never treated as disclosure input. A Photo Mode-level accordion coordinator explicitly
 collapses expanded peers before opening a top-level browser. It uses the browser's public,

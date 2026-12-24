@@ -1,6 +1,6 @@
 {
   "name": "Neon Fitting Room",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "game": "Cyberpunk 2077",
   "runtime": "REDscript + RED4ext",
   "dependencies": {
@@ -16,7 +16,7 @@
       "name": "Cyberpunk 2077",
       "requirement": "required",
       "relationship": "direct",
-      "adoptedVersion": "2.31",
+      "adoptedVersion": "2.51",
       "minimumVersion": "TBD",
       "url": "https://www.cyberpunk.net/"
     },

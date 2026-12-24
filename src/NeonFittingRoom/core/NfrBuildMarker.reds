@@ -23,6 +23,6 @@ public abstract class NfrBuildMarker {
    * @errors None.
    */
   public static func GetVersion() -> String {
-    return "0.1.2";
+    return "0.2.0";
   }
 }

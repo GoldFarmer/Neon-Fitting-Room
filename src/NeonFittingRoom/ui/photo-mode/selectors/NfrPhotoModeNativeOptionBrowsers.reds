@@ -66,120 +66,6 @@ public func GetNfrOptionSelectorValue(index: Int32) -> PhotoModeOptionSelectorDa
  */
 @if(ModuleExists("EquipmentEx"))
 @addField(gameuiPhotoModeMenuController)
-private let m_nfrCategoryAdapter: ref<NfrNativeOptionBrowserAdapter>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
-private let m_nfrPoseAdapter: ref<NfrNativeOptionBrowserAdapter>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
-private let m_nfrExpressionAdapter: ref<NfrNativeOptionBrowserAdapter>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
-private let m_nfrCategoryOptions: array<PhotoModeOptionSelectorData>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
-private let m_nfrPoseOptions: array<PhotoModeOptionSelectorData>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
-private let m_nfrExpressionOptions: array<PhotoModeOptionSelectorData>;
-
-/**
- * Stores NFR-owned state on the extended native class.
-  *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- */
-@if(ModuleExists("EquipmentEx"))
-@addField(gameuiPhotoModeMenuController)
 private let m_nfrExpandableScrollRestoreOffset: Float;
 
 /**
@@ -504,68 +390,13 @@ private class NfrNativeOptionStateRefreshCallback extends DelayCallback {
 @if(ModuleExists("EquipmentEx"))
 @wrapMethod(gameuiPhotoModeMenuController)
 protected cb func OnShow(reversedUI: Bool) -> Bool {
+  this.m_nfrDiscoveryReady = false;
+  this.m_nfrSelectorSnapshot = null;
+  for adapter in this.m_nfrDiscoveredSelectors { this.ReleaseNfrDiscoveredSelector(adapter); }
+  ArrayClear(this.m_nfrDiscoveredSelectors);
   let result = wrappedMethod(reversedUI);
-  this.m_nfrCategoryOptions = this.ReadNfrNativeOptionValues(5u);
-  if IsDefined(this.m_nfrCategoryAdapter) {
-    this.UpdateNfrNativeOptionAdapterItems(
-      this.m_nfrCategoryAdapter,
-      this.m_nfrCategoryOptions
-    );
-    this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrCategoryAdapter);
-    this.RebuildNfrNativeOptionCards(this.m_nfrCategoryAdapter, n"OnNfrCategoryCardReleased");
-  } else {
-    this.m_nfrCategoryAdapter = this.AttachNfrNativeOptionSiblingBrowser(
-      5u,
-      n"category",
-      this.m_nfrCategoryOptions,
-      n"nfr_category_browser_host",
-      n"nfr_category_disclosure",
-      n"OnNfrCategoryLineReleased"
-    );
-    this.RebuildNfrNativeOptionCards(this.m_nfrCategoryAdapter, n"OnNfrCategoryCardReleased");
-  }
-  this.m_nfrPoseOptions = this.ReadNfrNativeOptionValues(6u);
-  if IsDefined(this.m_nfrPoseAdapter) {
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrPoseAdapter, this.m_nfrPoseOptions);
-    this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrPoseAdapter);
-    this.RebuildNfrNativeOptionCards(this.m_nfrPoseAdapter, n"OnNfrPoseCardReleased");
-  } else {
-    this.m_nfrPoseAdapter = this.AttachNfrNativeOptionSiblingBrowser(
-      6u,
-      n"pose",
-      this.m_nfrPoseOptions,
-      n"nfr_pose_browser_host",
-      n"nfr_pose_disclosure",
-      n"OnNfrPoseLineReleased"
-    );
-    this.RebuildNfrNativeOptionCards(this.m_nfrPoseAdapter, n"OnNfrPoseCardReleased");
-  }
-  this.m_nfrExpressionOptions = this.ReadNfrNativeOptionValues(28u);
-  if IsDefined(this.m_nfrExpressionAdapter) {
-    this.UpdateNfrNativeOptionAdapterItems(
-      this.m_nfrExpressionAdapter,
-      this.m_nfrExpressionOptions
-    );
-    this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrExpressionAdapter);
-    this.RebuildNfrNativeOptionCards(
-      this.m_nfrExpressionAdapter,
-      n"OnNfrExpressionCardReleased"
-    );
-  } else {
-    this.m_nfrExpressionAdapter = this.AttachNfrNativeOptionSiblingBrowser(
-      28u,
-      n"expression",
-      this.m_nfrExpressionOptions,
-      n"nfr_expression_browser_host",
-      n"nfr_expression_disclosure",
-      n"OnNfrExpressionLineReleased"
-    );
-    this.RebuildNfrNativeOptionCards(
-      this.m_nfrExpressionAdapter,
-      n"OnNfrExpressionCardReleased"
-    );
-  }
-  this.ScheduleNfrExpandableScrollRefresh();
+  this.m_nfrDiscoveryReady = true;
+  this.m_nfrSelectorSnapshot = new NfrSelectorSnapshot();
   return result;
 }
 
@@ -736,78 +567,6 @@ private func ReadNfrNativeOptionValues(attribute: Uint32) -> array<PhotoModeOpti
     index += 1;
   }
   return options;
-}
-
-/** Toggles the native Category browser without consuming arrow hit areas.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Pointer release. @return True when toggled. @errors Invalid events are ignored. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrCategoryLineReleased(evt: ref<inkPointerEvent>) -> Bool {
-  let isClick = IsDefined(evt) && evt.IsAction(n"click");
-  NfrLog.Info(
-    s"Native Photo Mode Category disclosure release "
-    + s"defined=\(IsDefined(evt)) click=\(isClick)."
-  );
-  return this.ToggleNfrNativeOptionBrowser(evt, this.m_nfrCategoryAdapter, n"OnNfrCategoryCardReleased");
-}
-
-/** Toggles the native Pose browser without consuming arrow hit areas.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Pointer release. @return True when toggled. @errors Invalid events are ignored. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrPoseLineReleased(evt: ref<inkPointerEvent>) -> Bool {
-  return this.ToggleNfrNativeOptionBrowser(evt, this.m_nfrPoseAdapter, n"OnNfrPoseCardReleased");
-}
-
-/** Toggles the native Facial Expression browser without consuming arrow hit areas.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Pointer release. @return True when toggled. @errors Invalid events are ignored. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrExpressionLineReleased(evt: ref<inkPointerEvent>) -> Bool {
-  return this.ToggleNfrNativeOptionBrowser(
-    evt,
-    this.m_nfrExpressionAdapter,
-    n"OnNfrExpressionCardReleased"
-  );
 }
 
 /** Schedules synchronization after a native Category or Pose arrow completes its own callback.
@@ -1310,51 +1069,13 @@ private func ScheduleNfrNativeOptionStateRefresh() -> Void {
 @if(ModuleExists("EquipmentEx"))
 @addMethod(gameuiPhotoModeMenuController)
 public func RefreshNfrNativeOptionState() -> Void {
-  if IsDefined(this.m_nfrCategoryAdapter) {
-    this.m_nfrCategoryOptions = this.ReadNfrNativeOptionValues(5u);
-    this.UpdateNfrNativeOptionAdapterItems(
-      this.m_nfrCategoryAdapter,
-      this.m_nfrCategoryOptions
-    );
-    this.RebuildNfrNativeOptionCards(this.m_nfrCategoryAdapter, n"OnNfrCategoryCardReleased");
+  for adapter in this.m_nfrDiscoveredSelectors {
+    let row = this.GetMenuItem(adapter.binding.attribute);
+    if IsDefined(row) && adapter.binding.presenter.browser.isExpanded {
+      adapter.binding.presenter.SetActiveIdentity(row.GetNfrDiscreteSelectorIdentity());
+      this.UpdateNfrNativeOptionCardVisuals(adapter);
+    }
   }
-  if IsDefined(this.m_nfrPoseAdapter) {
-    this.m_nfrPoseOptions = this.ReadNfrNativeOptionValues(6u);
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrPoseAdapter, this.m_nfrPoseOptions);
-    this.RebuildNfrNativeOptionCards(this.m_nfrPoseAdapter, n"OnNfrPoseCardReleased");
-  }
-  if IsDefined(this.m_nfrExpressionAdapter) {
-    this.m_nfrExpressionOptions = this.ReadNfrNativeOptionValues(28u);
-    this.UpdateNfrNativeOptionAdapterItems(
-      this.m_nfrExpressionAdapter,
-      this.m_nfrExpressionOptions
-    );
-    this.RebuildNfrNativeOptionCards(
-      this.m_nfrExpressionAdapter,
-      n"OnNfrExpressionCardReleased"
-    );
-  }
-  if IsDefined(this.m_nfrNpcAppearanceAdapter) {
-    this.m_nfrNpcAppearanceOptions = this.ReadNfrNativeOptionValues(3433u);
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrNpcAppearanceAdapter, this.m_nfrNpcAppearanceOptions);
-    this.RebuildNfrNativeOptionCards(this.m_nfrNpcAppearanceAdapter, n"OnNfrNpcAppearanceCardReleased");
-  }
-  if IsDefined(this.m_nfrNpcExpressionAdapter) {
-    this.m_nfrNpcExpressionOptions = this.ReadNfrNativeOptionValues(56u);
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrNpcExpressionAdapter, this.m_nfrNpcExpressionOptions);
-    this.RebuildNfrNativeOptionCards(this.m_nfrNpcExpressionAdapter, n"OnNfrNpcExpressionCardReleased");
-  }
-  if IsDefined(this.m_nfrNpcCategoryAdapter) {
-    this.m_nfrNpcCategoryOptions = this.ReadNfrNativeOptionValues(65u);
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrNpcCategoryAdapter, this.m_nfrNpcCategoryOptions);
-    this.RebuildNfrNativeOptionCards(this.m_nfrNpcCategoryAdapter, n"OnNfrNpcCategoryCardReleased");
-  }
-  if IsDefined(this.m_nfrNpcPoseAdapter) {
-    this.m_nfrNpcPoseOptions = this.ReadNfrNativeOptionValues(57u);
-    this.UpdateNfrNativeOptionAdapterItems(this.m_nfrNpcPoseAdapter, this.m_nfrNpcPoseOptions);
-    this.RebuildNfrNativeOptionCards(this.m_nfrNpcPoseAdapter, n"OnNfrNpcPoseCardReleased");
-  }
-  this.ScheduleNfrExpandableScrollRefresh();
 }
 
 /** Reapplies native-derived label and disclosure geometry for both retained rows.
@@ -1375,10 +1096,9 @@ public func RefreshNfrNativeOptionState() -> Void {
 @if(ModuleExists("EquipmentEx"))
 @addMethod(gameuiPhotoModeMenuController)
 public func UpdateNfrNativeOptionBrowserLayouts() -> Void {
-  this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrCategoryAdapter);
-  this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrPoseAdapter);
-  this.UpdateNfrNativeOptionBrowserLayout(this.m_nfrExpressionAdapter);
-  this.UpdateNfrNpcOptionBrowserLayouts();
+  for adapter in this.m_nfrDiscoveredSelectors {
+    this.UpdateNfrNativeOptionBrowserLayout(adapter);
+  }
 }
 
 /** Reapplies one retained row's label geometry after its host changes height.
@@ -1430,70 +1150,7 @@ private func RebuildNfrNativeOptionCards(
   this.UpdateNfrNativeOptionCardVisuals(adapter);
 }
 
-/** Selects one Category through its retained native Photo Mode menu item.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Card release. @return True when selected. @errors Invalid cards return false. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrCategoryCardReleased(evt: ref<inkPointerEvent>) -> Bool {
-  return this.SelectNfrNativeOptionCard(evt, this.m_nfrCategoryAdapter);
-}
-
-/** Selects one Pose through its retained native Photo Mode menu item.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Card release. @return True when selected. @errors Invalid cards return false. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrPoseCardReleased(evt: ref<inkPointerEvent>) -> Bool {
-  return this.SelectNfrNativeOptionCard(evt, this.m_nfrPoseAdapter);
-}
-
-/** Selects one Facial Expression through its retained native Photo Mode menu item.
- *
- * @dependencies {
- *   "id": "cp2077",
- *   "adopted": "2.31",
- *   "min": "TBD"
- * }
- *
- * @dependencies {
- *   "id": "equipmentEx",
- *   "adopted": "1.2.9",
- *   "min": "TBD"
- * }
- *
- * @param evt Card release. @return True when selected. @errors Invalid cards return false. */
-@if(ModuleExists("EquipmentEx"))
-@addMethod(gameuiPhotoModeMenuController)
-protected cb func OnNfrExpressionCardReleased(evt: ref<inkPointerEvent>) -> Bool {
-  return this.SelectNfrNativeOptionCard(evt, this.m_nfrExpressionAdapter);
-}
-
-/** Applies a card's exact optionData through `PhotoModeMenuListItem.ForceValue`.
+/** Applies a card through the live native selector.
  *
  * @dependencies {
  *   "id": "cp2077",
@@ -1523,8 +1180,10 @@ private func SelectNfrNativeOptionCard(
       if index >= ArraySize(adapter.binding.presenter.model.items) { return false; }
       menuItem = this.GetMenuItem(adapter.binding.attribute);
       if !IsDefined(menuItem) { return false; }
-      menuItem.ForceValue(Cast<Float>(adapter.binding.presenter.model.items[index].identity), true);
-      adapter.binding.presenter.SetActiveIdentity(adapter.binding.presenter.model.items[index].identity);
+      if !menuItem.ApplyNfrDiscreteSelectorOption(index, adapter.binding.presenter.model.items[index].identity) {
+        return false;
+      }
+      adapter.binding.presenter.SetActiveIdentity(menuItem.GetNfrDiscreteSelectorIdentity());
       this.UpdateNfrNativeOptionCardVisuals(adapter);
       this.ScheduleNfrNativeOptionStateRefresh();
       NfrLog.Info(
@@ -1654,23 +1313,10 @@ private func UpdateNfrNativeOptionCardVisuals(adapter: ref<NfrNativeOptionBrowse
 @if(ModuleExists("EquipmentEx"))
 @wrapMethod(gameuiPhotoModeMenuController)
 protected cb func OnUninitialize() -> Void {
-  this.ReleaseNfrNativeOptionBrowser(
-    this.m_nfrCategoryAdapter,
-    n"OnNfrCategoryLineReleased",
-    n"OnNfrCategoryCardReleased"
-  );
-  this.ReleaseNfrNativeOptionBrowser(this.m_nfrPoseAdapter, n"OnNfrPoseLineReleased", n"OnNfrPoseCardReleased");
-  this.ReleaseNfrNativeOptionBrowser(
-    this.m_nfrExpressionAdapter,
-    n"OnNfrExpressionLineReleased",
-    n"OnNfrExpressionCardReleased"
-  );
-  this.m_nfrCategoryAdapter = null;
-  this.m_nfrPoseAdapter = null;
-  this.m_nfrExpressionAdapter = null;
-  ArrayClear(this.m_nfrCategoryOptions);
-  ArrayClear(this.m_nfrPoseOptions);
-  ArrayClear(this.m_nfrExpressionOptions);
+  for adapter in this.m_nfrDiscoveredSelectors {
+    this.ReleaseNfrDiscoveredSelector(adapter);
+  }
+  ArrayClear(this.m_nfrDiscoveredSelectors);
   wrappedMethod();
 }
 

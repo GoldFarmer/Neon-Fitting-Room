@@ -19,6 +19,18 @@ module NeonFittingRoom
 @if(ModuleExists("EquipmentEx"))
 @addMethod(gameuiPhotoModeMenuController)
 public func CollapseNfrTopLevelExpandablePeers(exceptID: CName) -> Void {
+  for adapter in this.m_nfrDiscoveredSelectors {
+    this.CollapseNfrNativeTopLevelPeer(adapter, exceptID);
+  }
+  if Equals(this.m_currentPage, 3u) {
+    if NotEquals(exceptID, n"npc_clothing") && IsDefined(this.m_nfrNpcClothingControl)
+      && this.m_nfrNpcClothingControl.presenter.browser.isExpanded {
+      this.ResetNfrClothingGroupSearch(n"npc_clothing");
+      this.m_nfrNpcClothingControl.presenter.browser.SetExpanded(false);
+    }
+    return;
+  }
+  if NotEquals(this.m_currentPage, 2u) { return; }
   if NotEquals(exceptID, n"outfit")
     && IsDefined(this.m_nfrOutfitBrowser)
     && this.m_nfrOutfitBrowser.isExpanded {
@@ -34,9 +46,6 @@ public func CollapseNfrTopLevelExpandablePeers(exceptID: CName) -> Void {
     this.ResetNfrClothingGroupSearch(n"clothing");
     this.m_nfrClothingControl.presenter.browser.SetExpanded(false);
   }
-  this.CollapseNfrNativeTopLevelPeer(this.m_nfrCategoryAdapter, exceptID);
-  this.CollapseNfrNativeTopLevelPeer(this.m_nfrPoseAdapter, exceptID);
-  this.CollapseNfrNativeTopLevelPeer(this.m_nfrExpressionAdapter, exceptID);
   this.UpdateNfrNativeOptionBrowserLayouts();
 }
 

@@ -19,6 +19,9 @@ public class NfrExpandableCardBrowser extends IScriptable {
   public let originX: Float;
   public let suppressOwnSearch: Bool;
   public let searchQuery: String;
+  public let buildsCardsInBatches: Bool;
+  public let cardBuildGeneration: Int32;
+  public let visibleCardCount: Int32;
 
   /**
    * Initializes one browser from a native Photo Mode row.
@@ -113,7 +116,8 @@ public class NfrExpandableCardBrowser extends IScriptable {
     this.ConfigureGrid(NfrSettings.GetCardsPerRow());
     if IsDefined(this.surface) {
       this.surface.SetHeight(
-        Equals(this.searchQuery, "") ? this.MeasureContentHeight() : this.contentHeight
+        Equals(this.searchQuery, "") && !this.buildsCardsInBatches
+          ? this.MeasureContentHeight() : this.contentHeight
       );
     }
     return this.SetExpanded(!this.isExpanded);
@@ -190,6 +194,7 @@ public class NfrExpandableCardBrowser extends IScriptable {
 
   /** Clears retained runtime widgets after their owner unregisters callbacks. */
   public func Reset() -> Void {
+    this.cardBuildGeneration += 1;
     ArrayClear(this.cards);
     this.disclosure = null;
     this.surface = null;

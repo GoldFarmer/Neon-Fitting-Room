@@ -198,6 +198,7 @@ public func BuildNfrPhotoModeClothingSlotControls(
         referenceDisclosure
       ) {
         slotBrowser.control.presenter.browser.suppressOwnSearch = true;
+        slotBrowser.control.presenter.browser.buildsCardsInBatches = true;
         slotBrowser.control.SetTitleIndent(referenceDisclosure.GetWidth() + 6.0);
         slotBrowser.control.presenter.browser.host.SetMargin(
           new inkMargin(0.0, -1.0, 0.0, -1.0)

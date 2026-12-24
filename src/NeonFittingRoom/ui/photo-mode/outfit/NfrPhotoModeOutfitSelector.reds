@@ -1298,6 +1298,7 @@ private func CreateNfrOutfitCard(
         label.SetOpacity(1.00);
         label.Reparent(cardRoot);
         this.ApplyNfrOutfitCardIconSetting(cardRoot);
+        AddNfrCardBackdrop(cardRoot);
         this.m_nfrOutfitBrowser.AddCard(card);
         ArrayPush(this.m_nfrOutfitCardOptions, option);
   }

@@ -160,13 +160,9 @@ protected cb func OnNfrCardTooltipHoverOver(evt: ref<inkPointerEvent>) -> Bool {
   target = evt.GetCurrentTarget();
   this.m_nfrCardTooltipPointerPosition = evt.GetScreenSpacePosition();
   if this.ShowNfrOutfitCardTooltip(target) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrCategoryAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrPoseAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrExpressionAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrNpcAppearanceAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrNpcCategoryAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrNpcPoseAdapter) { return true; }
-  if this.ShowNfrNativeOptionCardTooltip(target, this.m_nfrNpcExpressionAdapter) { return true; }
+  for adapter in this.m_nfrDiscoveredSelectors {
+    if this.ShowNfrNativeOptionCardTooltip(target, adapter) { return true; }
+  }
   if this.ShowNfrClothingCardTooltip(target, this.m_nfrClothingSlots) { return true; }
   return this.ShowNfrClothingCardTooltip(target, this.m_nfrNpcClothingSlots);
 }

@@ -9,7 +9,7 @@ been established deterministically; it does not mean that every older version is
 | Provider | Requirement | Relationship | Version when adopted | Minimum version | Role |
 | --- | --- | --- | --- | --- | --- |
 | [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511) | required | direct | 0.5.31 | TBD | REDscript compiler and runtime |
-| [Cyberpunk 2077](https://www.cyberpunk.net/) | required | direct | 2.31 | TBD | Game runtime and native Photo Mode API |
+| [Cyberpunk 2077](https://www.cyberpunk.net/) | required | direct | 2.51 | TBD | Game runtime and native Photo Mode API |
 | [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780) | required | direct | 1.20.3 | TBD | Service lifecycle, localization, reflection, screen, and UI controls |
 | [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107) | optional | interop | 1.37.1 | TBD | Process-local console fallback when Mod Settings is absent |
 | [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) | required | transitive | 1.26.1 | TBD | Equipment-EX runtime requirement |
@@ -22,23 +22,25 @@ been established deterministically; it does not mean that every older version is
 
 | Target | Integration | Provider | Version when adopted | Minimum version | Source |
 | --- | --- | --- | --- | --- | --- |
-| `gameuiPhotoModeMenuController.OnAttributeOptionSelected` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:321` |
-| `gameuiPhotoModeMenuController.OnAttributeOptionSelected` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:282` |
-| `gameuiPhotoModeMenuController.OnSetAttributeOptionEnabled` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:325` |
-| `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:644` |
+| `gameuiPhotoModeMenuController.OnAttributeOptionSelected` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:364` |
+| `gameuiPhotoModeMenuController.OnAttributeOptionSelected` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:159` |
+| `gameuiPhotoModeMenuController.OnSetAttributeOptionEnabled` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:202` |
+| `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:687` |
 | `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcClothingBrowser.reds:280` |
 | `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeControlsInputGuard.reds:263` |
 | `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:405` |
-| `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:505` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:1527` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingSearch.reds:597` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcClothingBrowser.reds:1427` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardSearch.reds:566` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardTooltips.reds:747` |
+| `gameuiPhotoModeMenuController.OnShow` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:391` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:1577` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingSearch.reds:599` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcClothingBrowser.reds:1431` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardSearch.reds:572` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardTooltips.reds:743` |
 | `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeControlsInputGuard.reds:286` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:1668` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:1655` |
-| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:866` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:1669` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.51 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeDiscoveredSelectors.reds:414` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:1314` |
+| `gameuiPhotoModeMenuController.OnUninitialize` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:419` |
+| `gameuiPhotoModeMenuController.OnUpdate` | wrapMethod | Cyberpunk 2077 | 2.51 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeDiscoveredSelectors.reds:60` |
 | `PhotoModeListController.HandleInputWithVisibilityCheck` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:60` |
 | `PhotoModePlayerEntityComponent.SetupInventory` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/integration/photo-mode/NfrPhotoModeNpcPuppetRegistry.reds:191` |
 | `PlayerPuppet.OnAction` | wrapMethod | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeControlsInputGuard.reds:79` |
@@ -49,32 +51,34 @@ been established deterministically; it does not mean that every older version is
 | --- | --- | ---: | --- | --- | --- | --- |
 | `PhotoModePlayerEntityComponent` | addMethod | 1 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/integration/photo-mode/NfrPhotoModeNpcPuppetRegistry.reds:228` |
 | `PlayerPuppet` | addField, addMethod | 6 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/integration/photo-mode/NfrPhotoModeNpcPuppetRegistry.reds:31` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 38 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:806` |
-| `gameuiPhotoModeMenuController` | addMethod | 2 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowserCommon.reds:237` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 13 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingSearch.reds:465` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 39 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowser.reds:849` |
+| `gameuiPhotoModeMenuController` | addMethod | 2 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingBrowserCommon.reds:238` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 13 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingSearch.reds:467` |
 | `gameuiPhotoModeMenuController` | addField, addMethod | 17 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeClothingSwap.reds:459` |
 | `gameuiPhotoModeMenuController` | addField, addMethod | 16 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcAppearanceBrowser.reds:557` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 36 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcClothingBrowser.reds:755` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 36 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/clothing/NfrPhotoModeNpcClothingBrowser.reds:758` |
 | `gameuiPhotoModeMenuController` | addMethod | 2 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/controls/NfrPhotoModeExpandableAccordion.reds:20` |
-| `gameuiPhotoModeMenuController` | addMethod | 2 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/controls/NfrPhotoModeExpandableCardRenderer.reds:21` |
+| `gameuiPhotoModeMenuController` | addMethod | 3 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/controls/NfrPhotoModeExpandableCardRenderer.reds:78` |
 | `gameuiPhotoModeMenuController` | addField, addMethod | 14 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardSearch.reds:377` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 20 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardTooltips.reds:686` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 20 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeCardTooltips.reds:682` |
 | `gameuiPhotoModeMenuController` | addField, addMethod | 6 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeControlsInputGuard.reds:236` |
 | `PlayerPuppet` | addField | 1 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/interaction/NfrPhotoModeControlsInputGuard.reds:19` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 38 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:1073` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 38 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:1046` |
 | `PhotoModeMenuListItem` | addMethod | 1 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/outfit/NfrPhotoModeOutfitSelector.reds:32` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 48 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:1095` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 12 | Cyberpunk 2077 | 2.51 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeDiscoveredSelectors.reds:288` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 36 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:769` |
 | `PhotoModeMenuListItem` | addMethod | 2 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNativeOptionBrowsers.reds:47` |
-| `gameuiPhotoModeMenuController` | addField, addMethod | 27 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:794` |
+| `gameuiPhotoModeMenuController` | addField, addMethod | 11 | Cyberpunk 2077 | 2.31 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeNpcOptionBrowsers.reds:19` |
+| `PhotoModeMenuListItem` | addMethod | 3 | Cyberpunk 2077 | 2.51 | TBD | `src/NeonFittingRoom/ui/photo-mode/selectors/NfrPhotoModeSelectorDiscovery.reds:28` |
 
 ## Consumed dependency surfaces
 
 | Provider | API, type, data, or integration surface | Version when adopted | Minimum version |
 | --- | --- | --- | --- |
 | redscript | `REDscript annotations, compiler, module imports, and runtime` | 0.5.31 | TBD |
-| Cyberpunk 2077 | `Photo Mode controller classes, methods, option data, and widget tree` | 2.31 | TBD |
-| Cyberpunk 2077 | `Game inventory, transaction, puppet, appearance, and item-record APIs` | 2.31 | TBD |
-| Cyberpunk 2077 | `ink widget, input, callback, animation, and scrolling APIs` | 2.31 | TBD |
+| Cyberpunk 2077 | `Photo Mode controller classes, methods, option data, and widget tree` | 2.51 | TBD |
+| Cyberpunk 2077 | `Game inventory, transaction, puppet, appearance, and item-record APIs` | 2.51 | TBD |
+| Cyberpunk 2077 | `ink widget, input, callback, animation, and scrolling APIs` | 2.51 | TBD |
 | Codeware | `ScriptableService and ScriptableServiceContainer` | 1.20.3 | TBD |
 | Codeware | `Codeware.Localization ModLocalizationProvider and ModLocalizationPackage` | 1.20.3 | TBD |
 | Codeware | `Codeware.UI controls and ScreenHelper` | 1.20.3 | TBD |

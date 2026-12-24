@@ -1,5 +1,62 @@
 module NeonFittingRoom
 
+/** Adds contrast behind card content and native hover and selection layers.
+ * @param root Card root. @return None. @errors None. */
+private func AddNfrCardBackdrop(root: wref<inkCompoundWidget>) -> Void {
+  let backdrop = new inkRectangle();
+  backdrop.SetName(n"nfrCardBackdrop");
+  backdrop.SetAnchor(inkEAnchor.Fill);
+  backdrop.SetTintColor(new HDRColor(0.025, 0.025, 0.035, 1.0));
+  backdrop.SetOpacity(NfrSettings.GetCardBackgroundOpacity());
+  backdrop.SetInteractive(false);
+  // Card templates draw children in backward order, so the last child is the backdrop.
+  backdrop.Reparent(root);
+}
+
+/** Continues a clothing card build on a later update while its surface is mounted.
+ *
+ * @dependencies {
+ *   "id": "equipmentEx",
+ *   "adopted": "1.2.9",
+ *   "min": "TBD"
+ * } */
+@if(ModuleExists("EquipmentEx"))
+private class NfrClothingCardBuildCallback extends DelayCallback {
+  private let m_owner: wref<gameuiPhotoModeMenuController>;
+  private let m_control: wref<NfrExpandableCardPresenter>;
+  private let m_callbackOwner: wref<IScriptable>;
+  private let m_cardCallback: CName;
+  private let m_generation: Int32;
+
+  /** Captures the current build so a replaced surface cannot receive stale cards.
+   * @param owner Renderer. @param control Mounted presenter. @param callbackOwner Activation owner.
+   * @param cardCallback Activation callback. @return Pending batch callback. @errors None. */
+  public static func Create(
+    owner: ref<gameuiPhotoModeMenuController>,
+    control: ref<NfrExpandableCardPresenter>,
+    callbackOwner: ref<IScriptable>,
+    cardCallback: CName
+  ) -> ref<NfrClothingCardBuildCallback> {
+    let callback = new NfrClothingCardBuildCallback();
+    callback.m_owner = owner;
+    callback.m_control = control;
+    callback.m_callbackOwner = callbackOwner;
+    callback.m_cardCallback = cardCallback;
+    callback.m_generation = control.browser.cardBuildGeneration;
+    return callback;
+  }
+
+  /** Appends the next batch if this build still owns the surface.
+   * @param None. @return None. @errors Stale builds are ignored. */
+  public func Call() -> Void {
+    if IsDefined(this.m_owner) && IsDefined(this.m_control)
+      && IsDefined(this.m_control.browser)
+      && this.m_control.browser.cardBuildGeneration == this.m_generation {
+      this.m_owner.AppendNfrClothingCardBatch(this.m_control, this.m_callbackOwner, this.m_cardCallback);
+    }
+  }
+}
+
 /** Builds labeled Photo Mode cards from either owned or native expandable-control models.
  *
  * @dependencies {
@@ -65,6 +122,17 @@ public func RebuildNfrExpandableCardControl(
     control.content.RemoveAllChildren();
   }
   ArrayClear(control.browser.cards);
+  control.browser.cardBuildGeneration += 1;
+  control.browser.visibleCardCount = 0;
+  if control.browser.buildsCardsInBatches {
+    height = Cast<Float>((ArraySize(control.model.items) + control.browser.columnCount - 1)
+      / control.browser.columnCount) * control.browser.cellSize;
+    control.browser.contentHeight = height;
+    control.content.SetHeight(height);
+    this.RefreshNfrClothingGroupSearchForBrowser(control.browser);
+    this.AppendNfrClothingCardBatch(control, callbackOwner, cardCallback);
+    return true;
+  }
   index = 0;
   while index < ArraySize(control.model.items) {
     this.CreateNfrExpandableCard(
@@ -95,6 +163,64 @@ public func RebuildNfrExpandableCardControl(
     );
   }
   return true;
+}
+
+/** Builds a bounded number of clothing widgets against the already reserved grid height.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.31",
+ *   "min": "TBD"
+ * }
+ *
+ * @dependencies {
+ *   "id": "equipmentEx",
+ *   "adopted": "1.2.9",
+ *   "min": "TBD"
+ * }
+ *
+ * @param control Mounted presenter. @param callbackOwner Activation owner.
+ * @param cardCallback Activation callback. @return None. @errors Unmounted hosts are ignored. */
+@if(ModuleExists("EquipmentEx"))
+@addMethod(gameuiPhotoModeMenuController)
+public func AppendNfrClothingCardBatch(
+  control: ref<NfrExpandableCardPresenter>,
+  callbackOwner: ref<IScriptable>,
+  cardCallback: CName
+) -> Void {
+  let browser = control.browser;
+  let index = ArraySize(browser.cards);
+  let end = Min(index + browser.columnCount * 2, ArraySize(control.model.items));
+  let query = StrLower(browser.searchQuery);
+  let item: ref<NfrExpandableCardItemModel>;
+  let card: wref<inkWidget>;
+  let player = this.GetPlayerControlledObject();
+  let show: Bool;
+  if !IsDefined(control.content) || !IsDefined(browser.host)
+    || !IsDefined(browser.host.GetParentWidget()) || !IsDefined(callbackOwner) { return; }
+  while index < end {
+    item = control.model.items[index];
+    card = this.CreateNfrExpandableCard(control, item, callbackOwner, cardCallback);
+    if !IsDefined(card) { return; }
+    show = Equals(query, "") || (index > 0 && StrContains(item.searchLabel, query));
+    card.SetVisible(show);
+    if show {
+      card.SetTranslation(Vector2(
+        browser.originX + Cast<Float>(browser.visibleCardCount % browser.columnCount) * browser.cellSize,
+        Cast<Float>(browser.visibleCardCount / browser.columnCount) * browser.cellSize
+      ));
+      browser.visibleCardCount += 1;
+    }
+    this.StyleNfrClothingSlotCard(card as inkCompoundWidget, index == control.model.activeIdentity);
+    index += 1;
+  }
+  if index < ArraySize(control.model.items) && IsDefined(player) {
+    GameInstance.GetDelaySystem(player.GetGame()).DelayCallback(
+      NfrClothingCardBuildCallback.Create(this, control, callbackOwner, cardCallback),
+      0.01,
+      false
+    );
+  }
 }
 
 /** Creates one card and binds its array position to the supplied item model.
@@ -148,6 +274,7 @@ private func CreateNfrExpandableCard(
   }
   plus = root.GetWidgetByPathName(n"plusImg");
   if IsDefined(plus) { plus.SetVisible(false); }
+  item.ResolveItemIcon();
   if NotEquals(item.iconPart, n"") {
     icon = new inkImage();
     icon.SetName(n"nfrExpandableCardIcon");
@@ -175,6 +302,7 @@ private func CreateNfrExpandableCard(
   label.BindProperty(n"tintColor", n"MainColors.ActiveRed");
   label.SetInteractive(false);
   label.Reparent(root);
+  AddNfrCardBackdrop(root);
   control.browser.AddCard(card);
   this.RegisterNfrCardTooltipCallbacks(card);
   return card;

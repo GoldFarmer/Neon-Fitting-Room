@@ -393,19 +393,25 @@ public func ApplyNfrCardCollectionFilter(
   let gridHeight: Float;
   if !IsDefined(browser) || !IsDefined(surface) { return; }
   browser.searchQuery = query;
-  while index < ArraySize(browser.cards) && index < ArraySize(labels) {
+  browser.visibleCardCount = 0;
+  while index < ArraySize(labels) {
     show = (!active || index >= utilityCount)
       && (!active || StrContains(StrLower(labels[index]), normalized));
-    browser.cards[index].SetVisible(show);
-    if show {
-      browser.cards[index].SetTranslation(new Vector2(
-        browser.originX + Cast<Float>(visibleIndex % browser.columnCount) * browser.cellSize,
-        (usesSeparateCardContent ? 0.0 : topInset)
-          + Cast<Float>(visibleIndex / browser.columnCount) * browser.cellSize
-      ));
-      visibleIndex += 1;
+    if index < ArraySize(browser.cards) {
+      browser.cards[index].SetVisible(show);
+      if show {
+        browser.cards[index].SetTranslation(new Vector2(
+          browser.originX + Cast<Float>(visibleIndex % browser.columnCount) * browser.cellSize,
+          (usesSeparateCardContent ? 0.0 : topInset)
+            + Cast<Float>(visibleIndex / browser.columnCount) * browser.cellSize
+        ));
+      }
+    } else if !browser.buildsCardsInBatches {
+      break;
     }
+    if show { visibleIndex += 1; }
     index += 1;
+    if index == ArraySize(browser.cards) { browser.visibleCardCount = visibleIndex; }
   }
   gridHeight = visibleIndex > 0
     ? Cast<Float>((visibleIndex + browser.columnCount - 1) / browser.columnCount)

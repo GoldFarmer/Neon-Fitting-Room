@@ -2,7 +2,7 @@ module NeonFittingRoom
 
 /**
  * Compiles this declaration only when its external provider is available.
-  *
+ *
  * @dependencies {
  *   "id": "equipmentEx",
  *   "adopted": "1.2.9",
@@ -11,6 +11,49 @@ module NeonFittingRoom
  */
 @if(ModuleExists("EquipmentEx"))
 import EquipmentEx.{OutfitPart, OutfitSystem, PaperdollHelper}
+
+/** Keeps each clothing identity with its display label and case-insensitive sort key. */
+private struct NfrClothingSortEntry {
+  public let itemID: ItemID;
+  public let label: String;
+  public let sortKey: String;
+}
+
+/** Stably sorts cached labels in O(n log n) comparisons.
+ * @param entries Unsorted clothes. @return Ordered entries. @errors None. */
+private func NfrSortClothingEntries(entries: array<NfrClothingSortEntry>) -> array<NfrClothingSortEntry> {
+  let merged: array<NfrClothingSortEntry>;
+  let count = ArraySize(entries);
+  let width = 1;
+  let start: Int32;
+  let left: Int32;
+  let right: Int32;
+  let middle: Int32;
+  let end: Int32;
+  while width < count {
+    ArrayClear(merged);
+    start = 0;
+    while start < count {
+      left = start;
+      middle = Min(start + width, count);
+      right = middle;
+      end = Min(middle + width, count);
+      while left < middle || right < end {
+        if right >= end || (left < middle && StrCmp(entries[left].sortKey, entries[right].sortKey) <= 0) {
+          ArrayPush(merged, entries[left]);
+          left += 1;
+        } else {
+          ArrayPush(merged, entries[right]);
+          right += 1;
+        }
+      }
+      start = end;
+    }
+    entries = merged;
+    width *= 2;
+  }
+  return entries;
+}
 
 /**
  * Stores NFR-owned state on the extended native class.
@@ -1306,12 +1349,10 @@ public func EnsureNfrClothingSlotItemsLoaded(
   let outfitSystem = OutfitSystem.GetInstance(this.GetPlayerControlledObject().GetGame());
   let items: array<ref<NfrExpandableCardItemModel>>;
   let itemModel: ref<NfrExpandableCardItemModel>;
-  let itemRecord: wref<Item_Record>;
-  let iconRecord: wref<UIIcon_Record>;
-  let sortedItemIDs: array<ItemID>;
+  let entries: array<NfrClothingSortEntry>;
+  let entry: NfrClothingSortEntry;
   let orderedItemIDs: array<ItemID>;
   let itemID: ItemID;
-  let insertionIndex: Int32;
   let activeIdentity: Int32 = 0;
   let index: Int32 = 0;
   if !IsDefined(slotBrowser) || !IsDefined(slotBrowser.control) { return false; }
@@ -1321,43 +1362,32 @@ public func EnsureNfrClothingSlotItemsLoaded(
   // authoritative alphabetical order.
   for itemID in slotBrowser.itemIDs {
     if NotEquals(itemID, slotBrowser.startingItemID) {
-      insertionIndex = 0;
-      while insertionIndex < ArraySize(sortedItemIDs)
-        && StrCmp(
-          StrLower(outfitSystem.GetItemName(sortedItemIDs[insertionIndex])),
-          StrLower(outfitSystem.GetItemName(itemID))
-        ) <= 0 {
-        insertionIndex += 1;
-      }
-      ArrayInsert(sortedItemIDs, insertionIndex, itemID);
+      entry.itemID = itemID;
+      entry.label = outfitSystem.GetItemName(itemID);
+      entry.sortKey = StrLower(entry.label);
+      ArrayPush(entries, entry);
     }
   }
   ArrayPush(orderedItemIDs, ItemID.None());
+  entries = NfrSortClothingEntries(entries);
   if ItemID.IsValid(slotBrowser.startingItemID) {
-    ArrayPush(orderedItemIDs, slotBrowser.startingItemID);
+    entry.itemID = slotBrowser.startingItemID;
+    entry.label = outfitSystem.GetItemName(entry.itemID);
+    ArrayInsert(entries, 0, entry);
   }
-  for itemID in sortedItemIDs { ArrayPush(orderedItemIDs, itemID); }
-  slotBrowser.itemIDs = orderedItemIDs;
   ArrayPush(items, NfrExpandableCardItemModel.Create(0, NfrText.None()));
   index = 1;
-  while index < ArraySize(slotBrowser.itemIDs) {
-    itemModel = NfrExpandableCardItemModel.Create(
-      index,
-      outfitSystem.GetItemName(slotBrowser.itemIDs[index])
-    );
-    itemRecord = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(slotBrowser.itemIDs[index]));
-    if IsDefined(itemRecord) {
-      iconRecord = itemRecord.Icon();
-      if IsDefined(iconRecord) {
-        itemModel.SetIcon(iconRecord.AtlasResourcePath(), iconRecord.AtlasPartName());
-      }
-    }
+  for entry in entries {
+    ArrayPush(orderedItemIDs, entry.itemID);
+    itemModel = NfrExpandableCardItemModel.Create(index, entry.label);
+    itemModel.iconItemRecordID = ItemID.GetTDBID(entry.itemID);
     ArrayPush(items, itemModel);
-    if Equals(slotBrowser.itemIDs[index], slotBrowser.activeItemID) {
+    if Equals(entry.itemID, slotBrowser.activeItemID) {
       activeIdentity = index;
     }
     index += 1;
   }
+  slotBrowser.itemIDs = orderedItemIDs;
   slotBrowser.control.presenter.model.SetItems(items);
   slotBrowser.control.presenter.SetActiveIdentity(activeIdentity);
   slotBrowser.control.SyncOwnedValueLabel();
@@ -1477,34 +1507,54 @@ private func ApplyNfrClothingSlotSelection(
 private func UpdateNfrClothingSlotCardVisuals(
   slotBrowser: ref<NfrPhotoModeClothingSlotBrowser>
 ) -> Void {
-  let root: wref<inkCompoundWidget>;
-  let frame: wref<inkWidget>;
-  let background: wref<inkWidget>;
-  let label: wref<inkWidget>;
-  let selected: Bool;
   let index: Int32 = 0;
   if !IsDefined(slotBrowser) { return; }
   while index < ArraySize(slotBrowser.control.presenter.browser.cards) {
-    root = slotBrowser.control.presenter.browser.cards[index] as inkCompoundWidget;
-    frame = root.GetWidgetByPathName(n"frameImg");
-    background = root.GetWidgetByPathName(n"bgRect");
-    label = root.GetWidgetByPathName(n"nfrExpandableCardLabel");
-    selected = Equals(index, slotBrowser.control.presenter.model.activeIdentity);
-    if IsDefined(frame) {
-      frame.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-      frame.BindProperty(n"tintColor", selected ? n"MainColors.ActiveBlue" : n"MainColors.ActiveRed");
-      frame.SetOpacity(1.0);
-    }
-    if IsDefined(background) {
-      background.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-      background.BindProperty(n"tintColor", selected ? n"MainColors.ActiveBlue" : n"MainColors.ActiveRed");
-      background.SetOpacity(selected ? 0.40 : 0.0);
-    }
-    if IsDefined(label) {
-      label.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-      label.BindProperty(n"tintColor", selected ? n"MainColors.ActiveBlue" : n"MainColors.ActiveRed");
-    }
+    this.StyleNfrClothingSlotCard(
+      slotBrowser.control.presenter.browser.cards[index] as inkCompoundWidget,
+      index == slotBrowser.control.presenter.model.activeIdentity
+    );
     index += 1;
+  }
+}
+
+/** Applies the current selection style to one newly built or retained clothing card.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.31",
+ *   "min": "TBD"
+ * }
+ *
+ * @dependencies {
+ *   "id": "equipmentEx",
+ *   "adopted": "1.2.9",
+ *   "min": "TBD"
+ * }
+ *
+ * @param root Clothing card. @param selected Whether the item is active.
+ * @return None. @errors Missing widgets are ignored. */
+@if(ModuleExists("EquipmentEx"))
+@addMethod(gameuiPhotoModeMenuController)
+private func StyleNfrClothingSlotCard(root: wref<inkCompoundWidget>, selected: Bool) -> Void {
+  if !IsDefined(root) { return; }
+  let frame = root.GetWidgetByPathName(n"frameImg");
+  let background = root.GetWidgetByPathName(n"bgRect");
+  let label = root.GetWidgetByPathName(n"nfrExpandableCardLabel");
+  let tint = selected ? n"MainColors.ActiveBlue" : n"MainColors.ActiveRed";
+  if IsDefined(frame) {
+    frame.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
+    frame.BindProperty(n"tintColor", tint);
+    frame.SetOpacity(1.0);
+  }
+  if IsDefined(background) {
+    background.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
+    background.BindProperty(n"tintColor", tint);
+    background.SetOpacity(selected ? 0.40 : 0.0);
+  }
+  if IsDefined(label) {
+    label.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
+    label.BindProperty(n"tintColor", tint);
   }
 }
 
@@ -1530,6 +1580,7 @@ protected cb func OnUninitialize() -> Void {
   let cardIndex: Int32;
   this.ReleaseNfrClothingAttachmentListener();
   for slotBrowser in this.m_nfrClothingSlots {
+    slotBrowser.control.presenter.browser.cardBuildGeneration += 1;
     this.ReleaseNfrCardSearch(slotBrowser.control.presenter.browser);
     slotBrowser.control.ReleaseOwnedHooks(
       this,

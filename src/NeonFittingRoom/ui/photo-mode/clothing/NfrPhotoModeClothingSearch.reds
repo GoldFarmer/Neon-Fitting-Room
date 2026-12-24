@@ -341,12 +341,12 @@ private func ApplyNfrClothingGroupSearch(
       if slotBrowser.itemsLoaded {
         for item in slotBrowser.control.presenter.model.items {
           ArrayPush(labels, item.label);
-          if index > 0 && StrContains(StrLower(item.label), normalized) {
+          if index > 0 && active && StrContains(item.searchLabel, normalized) {
             matchCount += 1;
           }
           index += 1;
         }
-      } else if IsDefined(outfitSystem) {
+      } else if active && IsDefined(outfitSystem) {
         for itemID in slotBrowser.itemIDs {
           if StrContains(StrLower(outfitSystem.GetItemName(itemID)), normalized) {
             matchCount += 1;
@@ -439,7 +439,9 @@ public func RefreshNfrClothingGroupSearchForBrowser(
     for slotBrowser in binding.slots {
       if IsDefined(slotBrowser) && IsDefined(slotBrowser.control)
         && Equals(slotBrowser.control.presenter.browser.controlID, browser.controlID) {
-        this.ApplyNfrClothingGroupSearch(binding, binding.input.GetText());
+        if IsDefined(binding.input) {
+          this.ApplyNfrClothingGroupSearch(binding, binding.input.GetText());
+        }
         return;
       }
     }

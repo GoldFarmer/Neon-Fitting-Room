@@ -1,6 +1,6 @@
 # Neon Fitting Room
 
-Neon Fitting Room is a REDscript and Ink mod for Cyberpunk 2077 that adds searchable Photo Mode card browsers for Equipment-EX outfits, clothing, and native character controls.
+Neon Fitting Room is a REDscript and Ink mod for Cyberpunk 2077 that adds searchable Photo Mode card browsers for Equipment-EX outfits and clothing, and discovers compatible native and mod-added selectors across tabs.
 
 The canonical source, implementation documentation, and issue tracker are maintained at
 [GoldFarmer/Neon-Fitting-Room](https://github.com/GoldFarmer/Neon-Fitting-Room). Download published
@@ -14,7 +14,7 @@ releases from [Neon Fitting Room on Nexus Mods](https://www.nexusmods.com/cyberp
 Required:
 
 - [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511) — REDscript compiler and runtime (minimum TBD; adopted at 0.5.31).
-- [Cyberpunk 2077](https://www.cyberpunk.net/) — Game runtime and native Photo Mode API (minimum TBD; adopted at 2.31).
+- [Cyberpunk 2077](https://www.cyberpunk.net/) — Game runtime and native Photo Mode API (minimum TBD; adopted at 2.51).
 - [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780) — Service lifecycle, localization, reflection, screen, and UI controls (minimum TBD; adopted at 1.20.3).
 - [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) — Equipment-EX runtime requirement (minimum TBD; adopted at 1.26.1).
 - [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197) — Equipment-EX runtime requirement (minimum TBD; adopted at 1.11.3).

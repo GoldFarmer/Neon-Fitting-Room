@@ -20,6 +20,11 @@ public class NfrEnglishLocalization extends ModLocalizationPackage {
       "Show significant clothing-item icon collages on outfit cards."
     );
     this.Text("NFR-Settings-CardsPerRow", "Cards Per Row");
+    this.Text("NFR-Settings-CardBackgroundOpacity", "Card Background Opacity");
+    this.Text(
+      "NFR-Settings-CardBackgroundOpacity-Description",
+      "Adjust the dark background behind text and icon cards. 0 is transparent, 100 is opaque."
+    );
     this.Text(
       "NFR-Settings-CardsPerRow-Description",
       "Choose how many cards appear across expandable panels. Fewer cards are displayed larger."

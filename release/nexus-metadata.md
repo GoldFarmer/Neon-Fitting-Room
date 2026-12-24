@@ -8,10 +8,7 @@ Neon Fitting Room - Photo Mode Wardrobe Preview
 
 ## Short description
 
-Browse searchable Equipment-EX outfit, clothing, pose, expression, and NPC cards directly in Photo
-Mode without changing equipment or saved outfits.
-
-**Character count:** 148 / 350
+Browse searchable outfit, clothing, and option cards across Photo Mode, including compatible mod-added selectors. Preview looks without changing equipment or saved outfits.
 
 ## Full description
 

@@ -4,9 +4,28 @@ module NeonFittingRoom
 public class NfrExpandableCardItemModel extends IScriptable {
   public let identity: Int32;
   public let label: String;
+  public let searchLabel: String;
   public let isEnabled: Bool;
   public let iconAtlas: ResRef;
   public let iconPart: CName;
+  public let iconItemRecordID: TweakDBID;
+  private let m_iconResolved: Bool;
+
+  /** Resolves clothing icon metadata once, when the renderer first builds this card.
+   * @param None. @return None. @errors Missing metadata leaves the text visible. */
+  public func ResolveItemIcon() -> Void {
+    let record: wref<Item_Record>;
+    let icon: wref<UIIcon_Record>;
+    let emptyAtlas: ResRef;
+    if this.m_iconResolved || !TDBID.IsValid(this.iconItemRecordID) { return; }
+    this.m_iconResolved = true;
+    record = TweakDBInterface.GetItemRecord(this.iconItemRecordID);
+    if !IsDefined(record) { return; }
+    icon = record.Icon();
+    if IsDefined(icon) && NotEquals(icon.AtlasResourcePath(), emptyAtlas) {
+      this.SetIcon(icon.AtlasResourcePath(), icon.AtlasPartName());
+    }
+  }
 
   /** Creates one card item. @param identity Stable control-local identity. @param label Display text.
    * @return New item. @errors None. */
@@ -14,6 +33,7 @@ public class NfrExpandableCardItemModel extends IScriptable {
     let item = new NfrExpandableCardItemModel();
     item.identity = identity;
     item.label = label;
+    item.searchLabel = StrLower(label);
     item.isEnabled = true;
     return item;
   }

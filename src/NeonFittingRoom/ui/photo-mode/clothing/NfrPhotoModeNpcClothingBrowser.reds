@@ -483,6 +483,9 @@ protected cb func OnNfrNpcClothingLineReleased(evt: ref<inkPointerEvent>) -> Boo
   if !this.m_nfrNpcClothingCatalogBuilt { this.BuildNfrNpcClothingSlots(); }
   this.UseNfrExpandableScrollContext(this.m_nfrNpcClothingControl.rowRoot);
   this.BeginNfrExpandableScrollMutation(this.m_nfrNpcClothingControl.rowRoot);
+  if !this.m_nfrNpcClothingControl.presenter.browser.isExpanded {
+    this.CollapseNfrTopLevelExpandablePeers(n"npc_clothing");
+  }
   if this.m_nfrNpcClothingControl.presenter.browser.isExpanded {
     this.ResetNfrClothingGroupSearch(n"npc_clothing");
   }
@@ -1386,6 +1389,7 @@ private func ReleaseNfrNpcClothingSlotControls() -> Void {
   let cardIndex: Int32;
   for slotBrowser in this.m_nfrNpcClothingSlots {
     if IsDefined(slotBrowser) && IsDefined(slotBrowser.control) {
+      slotBrowser.control.presenter.browser.cardBuildGeneration += 1;
       this.ReleaseNfrCardSearch(slotBrowser.control.presenter.browser);
       slotBrowser.control.ReleaseOwnedHooks(
         this,
