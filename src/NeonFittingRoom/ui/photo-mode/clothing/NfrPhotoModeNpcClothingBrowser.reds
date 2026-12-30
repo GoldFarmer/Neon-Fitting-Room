@@ -371,14 +371,17 @@ public func EnsureNfrNpcClothingBrowser() -> Void {
       this.UpdateNfrNpcClothingStatus();
       }
     }
+    this.UpdateNfrNpcClothingVisibility();
     return;
   }
   if !IsDefined(this.m_nfrNpcAppearanceAdapter)
     || !IsDefined(this.m_nfrNpcAppearanceAdapter.binding) {
     return;
   }
+  if !this.CanNfrNpcShowClothing(target) { return; }
   row = this.m_nfrNpcAppearanceAdapter.binding.rowRoot;
-  insertionAnchor = this.m_nfrNpcAppearanceAdapter.binding.presenter.browser.host;
+  insertionAnchor = row;
+  if !IsDefined(insertionAnchor) { return; }
   parent = insertionAnchor.GetParentWidget() as inkCompoundWidget;
   if !IsDefined(row) || !IsDefined(parent) { return; }
   index = this.FindNfrNpcClothingChildIndex(parent, insertionAnchor);
@@ -1285,18 +1288,7 @@ private func NfrNpcClothingStateContainsRemovedItem(
 @addMethod(gameuiPhotoModeMenuController)
 private func UpdateNfrNpcClothingVisibility() -> Void {
   let target = this.GetNfrNpcClothingTarget();
-  let outfitSystem = OutfitSystem.GetInstance(this.GetPlayerControlledObject().GetGame());
-  let availableSlots: array<TweakDBID>;
-  let visible: Bool;
-  if NfrSettings.IsNpcClothingEnabled() && IsDefined(target) && IsDefined(outfitSystem) {
-    availableSlots = TweakDBInterface.GetForeignKeyArray(target.GetRecordID() + t".attachmentSlots");
-    for slotID in outfitSystem.GetOutfitSlots() {
-      if ArrayContains(availableSlots, slotID) {
-        visible = true;
-        break;
-      }
-    }
-  }
+  let visible = this.CanNfrNpcShowClothing(target);
   if IsDefined(this.m_nfrNpcClothingControl)
     && IsDefined(this.m_nfrNpcClothingControl.presenter)
     && IsDefined(this.m_nfrNpcClothingControl.presenter.browser)
@@ -1464,4 +1456,32 @@ protected cb func OnUninitialize() -> Void {
   ArrayClear(this.m_nfrNpcAppearanceVisibilityStates);
   if IsDefined(player) { player.ResetNfrPhotoModeNpcPuppets(); }
   wrappedMethod();
+}
+
+/** Checks supported outfit slots before creating or showing the Clothing control.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.51",
+ *   "min": "TBD"
+ * }
+ * @dependencies {
+ *   "id": "equipmentEx",
+ *   "adopted": "1.2.9",
+ *   "min": "TBD"
+ * }
+ */
+@if(ModuleExists("EquipmentEx"))
+@addMethod(gameuiPhotoModeMenuController)
+private func CanNfrNpcShowClothing(target: wref<gamePuppet>) -> Bool {
+  if !NfrSettings.IsNpcClothingEnabled() || !IsDefined(target) { return false; }
+  let player = this.GetPlayerControlledObject();
+  if !IsDefined(player) { return false; }
+  let outfitSystem = OutfitSystem.GetInstance(player.GetGame());
+  if !IsDefined(outfitSystem) { return false; }
+  let availableSlots = TweakDBInterface.GetForeignKeyArray(target.GetRecordID() + t".attachmentSlots");
+  for slotID in outfitSystem.GetOutfitSlots() {
+    if ArrayContains(availableSlots, slotID) { return true; }
+  }
+  return false;
 }

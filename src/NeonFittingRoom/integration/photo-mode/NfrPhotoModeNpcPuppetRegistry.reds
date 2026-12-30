@@ -76,6 +76,14 @@ public func RegisterNfrPhotoModeNpcPuppet(puppet: wref<gamePuppet>) -> Void {
     index += 1;
   }
   ArrayPush(this.m_nfrPhotoModeNpcPuppets, puppet);
+  let slot = this.m_nfrPendingNpcPickerSlot - 1;
+  if slot >= 0 && slot < 3 {
+    while ArraySize(this.m_nfrNpcPuppetsBySlot) <= slot {
+      ArrayPush(this.m_nfrNpcPuppetsBySlot, null);
+    }
+    this.m_nfrNpcPuppetsBySlot[slot] = puppet;
+    this.m_nfrPendingNpcPickerSlot = 0;
+  }
 }
 
 /** Returns the active NPC Photo Mode puppet for target-specific controls.
@@ -122,6 +130,14 @@ public func SelectNfrPhotoModeNpcPuppet(optionText: String, optionData: Int32) -
   let puppet: wref<gamePuppet>;
   let record: wref<Character_Record>;
   let displayName: String;
+  if optionData >= 0 && optionData < ArraySize(this.m_nfrNpcPuppetsBySlot) {
+    puppet = this.m_nfrNpcPuppetsBySlot[optionData];
+    if IsDefined(puppet) {
+      this.m_nfrActivePhotoModeNpcPuppet = puppet;
+      return true;
+    }
+  }
+  this.m_nfrActivePhotoModeNpcPuppet = null;
   let index: Int32 = ArraySize(this.m_nfrPhotoModeNpcPuppets) - 1;
   while index >= 0 {
     puppet = this.m_nfrPhotoModeNpcPuppets[index];
@@ -144,7 +160,7 @@ public func SelectNfrPhotoModeNpcPuppet(optionText: String, optionData: Int32) -
   }
   NfrLog.Warn(
     s"[PM-NPC-REGISTRY][ACTIVE] No registered puppet matched optionData=\(optionData) "
-    + s"optionText=\(optionText); retained the prior clothing target."
+    + s"optionText=\(optionText); cleared the clothing target."
   );
   return false;
 }
@@ -169,6 +185,8 @@ public func SelectNfrPhotoModeNpcPuppet(optionText: String, optionData: Int32) -
 public func ResetNfrPhotoModeNpcPuppets() -> Void {
   this.m_nfrActivePhotoModeNpcPuppet = null;
   ArrayClear(this.m_nfrPhotoModeNpcPuppets);
+  ArrayClear(this.m_nfrNpcPuppetsBySlot);
+  this.m_nfrPendingNpcPickerSlot = 0;
 }
 
 /** Registers Photo Mode's rendered NPC puppet without changing inventory.
@@ -231,4 +249,41 @@ private func DescribeNfrPhotoModeNpcPuppet(role: String, puppet: wref<gamePuppet
   return s"\(role)Class=\(puppet.GetClassName())"
     + s" \(role)Entity=\(EntityID.GetHash(puppet.GetEntityID()))"
     + s" \(role)Record=\(TDBID.ToStringDEBUG(puppet.GetRecordID()))";
+}
+
+/** Stores live preview puppets by native NPC picker slot.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.51",
+ *   "min": "TBD"
+ * }
+ */
+@addField(PlayerPuppet)
+private let m_nfrNpcPuppetsBySlot: array<wref<gamePuppet>>;
+
+/** Stores the confirmed slot while its preview puppet is being created.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.51",
+ *   "min": "TBD"
+ * }
+ */
+@addField(PlayerPuppet)
+private let m_nfrPendingNpcPickerSlot: Int32;
+
+// Arm a slot only when the picker confirms a character.
+
+/** Arm the association between the confirmed slot and its next preview puppet.
+ *
+ * @dependencies {
+ *   "id": "cp2077",
+ *   "adopted": "2.51",
+ *   "min": "TBD"
+ * }
+ */
+@addMethod(PlayerPuppet)
+public final func BeginNfrNpcPickerSlot(slot: Int32) -> Void {
+  this.m_nfrPendingNpcPickerSlot = slot + 1;
 }

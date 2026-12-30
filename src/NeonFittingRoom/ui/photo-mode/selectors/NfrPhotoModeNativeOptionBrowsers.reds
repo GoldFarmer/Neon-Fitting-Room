@@ -390,13 +390,8 @@ private class NfrNativeOptionStateRefreshCallback extends DelayCallback {
 @if(ModuleExists("EquipmentEx"))
 @wrapMethod(gameuiPhotoModeMenuController)
 protected cb func OnShow(reversedUI: Bool) -> Bool {
-  this.m_nfrDiscoveryReady = false;
-  this.m_nfrSelectorSnapshot = null;
-  for adapter in this.m_nfrDiscoveredSelectors { this.ReleaseNfrDiscoveredSelector(adapter); }
-  ArrayClear(this.m_nfrDiscoveredSelectors);
+  this.CloseNfrNpcPanelsForTabExit();
   let result = wrappedMethod(reversedUI);
-  this.m_nfrDiscoveryReady = true;
-  this.m_nfrSelectorSnapshot = new NfrSelectorSnapshot();
   return result;
 }
 
@@ -426,9 +421,11 @@ private func AttachNfrNativeOptionSiblingBrowser(
   options: array<PhotoModeOptionSelectorData>,
   hostName: CName,
   disclosureName: CName,
-  toggleCallback: CName
+  toggleCallback: CName,
+  opt liveRow: wref<PhotoModeMenuListItem>
 ) -> ref<NfrNativeOptionBrowserAdapter> {
-  let menuItem = this.GetMenuItem(attribute);
+  let menuItem = liveRow;
+  if !IsDefined(menuItem) { menuItem = this.GetMenuItem(attribute); }
   let adapter: ref<NfrNativeOptionBrowserAdapter>;
   let model: ref<NfrExpandableCardControlModel>;
   let rowRoot: wref<inkCompoundWidget>;
@@ -437,6 +434,11 @@ private func AttachNfrNativeOptionSiblingBrowser(
   adapter.binding = new NfrPhotoModeNativeSelectorBinding();
   rowRoot = menuItem.GetRootWidget() as inkCompoundWidget;
   model = this.CreateNfrNativeOptionControlModel(controlID, options);
+  let overlayParent: wref<inkCompoundWidget>;
+  if IsDefined(liveRow) {
+    overlayParent = this.GetRootWidget() as inkCompoundWidget;
+    if !IsDefined(overlayParent) { return null; }
+  }
   if !adapter.binding.Mount(
     attribute,
     model,
@@ -446,7 +448,8 @@ private func AttachNfrNativeOptionSiblingBrowser(
     n"OnNfrNativeOptionArrowReleased",
     hostName,
     disclosureName,
-    Equals(controlID, n"category") ? 19.0 : 18.0
+    Equals(controlID, n"category") ? 19.0 : 18.0,
+    overlayParent
   ) {
     return null;
   }

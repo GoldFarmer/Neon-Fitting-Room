@@ -97,14 +97,16 @@ public class NfrPhotoModeOwnedExpandableControl extends IScriptable {
     fill.SetOpacity(0.90);
     fill.Reparent(row);
     this.titleHit = this.CreateOwnedHit(row, n"owned_title_hit", 0.0, 250.0, owner, toggleCallback);
-    disclosure = this.CreateOwnedArrow(
+    disclosure = NfrPhotoModeDisclosure.Mount(
       this.titleHit as inkCompoundWidget,
-      n"arrow_right_bg",
-      disclosurePosition.X,
-      disclosurePosition.Y
+      StringToName(s"nfr_\(NameToString(model.controlID))_owned_disclosure")
     );
+    if Equals(model.controlID, n"outfit") || Equals(model.controlID, n"clothing")
+      || Equals(model.controlID, n"npc_clothing") {
+      disclosure.SetOpacity(0.12);
+    }
+    disclosure.SetTranslation(disclosurePosition);
     disclosure.SetSize(disclosureSize.X, disclosureSize.Y);
-    disclosure.SetName(StringToName(s"nfr_\(NameToString(model.controlID))_owned_disclosure"));
     this.presenter.browser.disclosure = disclosure;
     title = new inkText();
     title.SetText(model.title);

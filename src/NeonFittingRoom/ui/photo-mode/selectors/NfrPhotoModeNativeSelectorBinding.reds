@@ -16,6 +16,8 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
   public let labelMargin: inkMargin;
   public let labelTranslation: Vector2;
   public let labelHeight: Float;
+  public let overlayParent: wref<inkCompoundWidget>;
+  private let m_disclosureOnly: Bool;
 
   /** Mounts against one native selector. @param attribute Native attribute. @param model Card model.
    * @param rowRoot Native row. @param owner Callback owner. @param toggleCallback Toggle callback.
@@ -31,7 +33,8 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
     arrowCallback: CName,
     hostName: CName,
     disclosureName: CName,
-    hostBottomMargin: Float
+    hostBottomMargin: Float,
+    opt overlayParent: wref<inkCompoundWidget>
   ) -> Bool {
     let labelCompound: wref<inkCompoundWidget>;
     let selectorParent: wref<inkCompoundWidget>;
@@ -59,8 +62,15 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
       this.optionHit = selector.GetWidgetByIndex(1);
       this.rightHit = selector.GetWidgetByIndex(2);
     }
-    if !this.presenter.browser.AttachSiblingHost(hostName) { return false; }
-    this.presenter.browser.host.SetMargin(new inkMargin(0.0, 0.0, 0.0, hostBottomMargin));
+    this.overlayParent = overlayParent;
+    if IsDefined(overlayParent) {
+      // The click handler creates the panel when first expanded.
+    } else if !this.presenter.browser.AttachSiblingHost(hostName) {
+      return false;
+    }
+    if IsDefined(this.presenter.browser.host) {
+      this.presenter.browser.host.SetMargin(new inkMargin(0.0, 0.0, 0.0, hostBottomMargin));
+    }
     header = new inkHorizontalPanel();
     header.SetName(StringToName(s"nfr_\(NameToString(model.controlID))_browser_header"));
     header.SetSize(rowRoot.GetWidth(), 88.0);
@@ -68,21 +78,50 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
     header.SetVAlign(inkEVerticalAlign.Center);
     header.SetOpacity(0.35);
     header.SetInteractive(false);
-    disclosure = new inkImage();
-    disclosure.SetName(disclosureName);
-    disclosure.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-    disclosure.SetTexturePart(n"arrow_right_bg");
-    disclosure.SetSize(56.0, 48.0);
+    disclosure = NfrPhotoModeDisclosure.Mount(header, disclosureName);
     disclosure.SetVAlign(inkEVerticalAlign.Center);
     disclosure.SetMargin(new inkMargin(30.0, 20.0, 0.0, 0.0));
-    disclosure.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    disclosure.BindProperty(n"tintColor", n"MainColors.Red");
     disclosure.SetInteractive(true);
     disclosure.RegisterToCallback(n"OnRelease", owner, toggleCallback);
-    disclosure.Reparent(header);
     this.presenter.browser.disclosure = disclosure;
-    header.Reparent(this.presenter.browser.host);
     this.header = header;
+    if IsDefined(this.overlayParent) {
+      header.SetAnchor(inkEAnchor.TopLeft);
+      header.SetMargin(new inkMargin(0.0, 0.0, 0.0, 0.0));
+      header.SetSize(92.0, 48.0);
+      header.SetTranslation(Vector2(0.0, (MaxF(rowRoot.GetHeight(), 88.0) - 48.0) * 0.5));
+      header.SetOpacity(1.0);
+      disclosure.SetMargin(new inkMargin(30.0, 0.0, 0.0, 0.0));
+      header.Reparent(rowRoot, rowRoot.GetNumChildren());
+      margin = this.labelRoot.GetMargin();
+      this.labelRoot.SetMargin(new inkMargin(margin.left + 62.0, margin.top, margin.right, margin.bottom));
+      if IsDefined(this.titleHit) {
+        this.titleHit.SetInteractive(true);
+        this.titleHit.RegisterToCallback(n"OnRelease", owner, toggleCallback);
+      }
+      if IsDefined(this.optionHit) {
+        this.optionHit.SetInteractive(true);
+        this.optionHit.RegisterToCallback(n"OnRelease", owner, toggleCallback);
+      }
+      return true;
+    }
+    header.Reparent(this.presenter.browser.host);
+    this.m_disclosureOnly = Equals(toggleCallback, n"OnNfrDiscoveredSelectorToggle");
+    if this.m_disclosureOnly {
+      this.leftHit = null;
+      this.rightHit = null;
+      margin = this.labelMargin;
+      this.labelRoot.SetMargin(new inkMargin(margin.left + 62.0, margin.top, margin.right, margin.bottom));
+      if IsDefined(this.titleHit) {
+        this.titleHit.SetInteractive(true);
+        this.titleHit.RegisterToCallback(n"OnRelease", owner, toggleCallback);
+      }
+      if IsDefined(this.optionHit) {
+        this.optionHit.SetInteractive(true);
+        this.optionHit.RegisterToCallback(n"OnRelease", owner, toggleCallback);
+      }
+      return true;
+    }
     margin = this.labelRoot.GetMargin();
     this.labelRoot.SetMargin(new inkMargin(margin.left + 62.0, margin.top, margin.right, margin.bottom));
     if IsDefined(this.titleHit) {
@@ -104,6 +143,7 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
 
   /** Reapplies retained native geometry. @param None. @return None. @errors Missing widgets are ignored. */
   public func ReapplyLayout() -> Void {
+    if IsDefined(this.overlayParent) { return; }
     if !IsDefined(this.labelRoot) { return; }
     if IsDefined(this.presenter) && IsDefined(this.presenter.browser) {
       // Native Photo Mode conditionally hides complete selector rows. The synthetic header uses a
@@ -113,6 +153,7 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
         this.presenter.browser.host.SetVisible(this.rowRoot.IsVisible());
       }
     }
+
     this.labelRoot.SetAnchor(this.labelAnchor);
     this.labelRoot.SetAnchorPoint(this.labelAnchorPoint);
     this.labelRoot.SetMargin(new inkMargin(
@@ -164,5 +205,21 @@ public class NfrPhotoModeNativeSelectorBinding extends IScriptable {
       this.header = null;
     }
     this.RestoreLayout();
+  }
+}
+
+// Creates the same themed disclosure widget for owned and native control headers.
+public abstract class NfrPhotoModeDisclosure {
+  public static func Mount(parent: wref<inkCompoundWidget>, name: CName) -> ref<inkImage> {
+    let disclosure = new inkImage();
+    disclosure.SetName(name);
+    disclosure.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
+    disclosure.SetTexturePart(n"arrow_right_bg");
+    disclosure.SetSize(56.0, 48.0);
+    disclosure.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
+    disclosure.BindProperty(n"tintColor", n"MainColors.Red");
+    disclosure.SetInteractive(false);
+    disclosure.Reparent(parent);
+    return disclosure;
   }
 }
